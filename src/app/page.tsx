@@ -34,6 +34,7 @@ export default function DashboardPage() {
     members,
     settings,
     todayDate,
+    isLoggedIn,
   } = useMess();
 
   // Simple 5-day meal chart data
@@ -103,20 +104,22 @@ export default function DashboardPage() {
           settings.currentMonth
         )} • আজ: ${formatBengaliDate(todayDate)}`}
         action={
-          <div className="flex items-center gap-2">
-            <Link
-              href="/meals"
-              className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors"
-            >
-              আজকের মিল দিন
-            </Link>
-            <Link
-              href="/bazar"
-              className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
-            >
-              বাজার যোগ করুন
-            </Link>
-          </div>
+          isLoggedIn ? (
+            <div className="flex items-center gap-2">
+              <Link
+                href="/meals"
+                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors"
+              >
+                আজকের মিল দিন
+              </Link>
+              <Link
+                href="/bazar"
+                className="px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors"
+              >
+                বাজার যোগ করুন
+              </Link>
+            </div>
+          ) : undefined
         }
       />
 
