@@ -17,10 +17,13 @@ export default function DepositsPage() {
     deleteDeposit,
   } = useMess();
 
-  const [memberId, setMemberId] = useState(members[0]?.id ?? '');
+  const [memberId, setMemberId] = useState('');
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(todayDate);
   const [note, setNote] = useState('');
+  const [submitting, setSubmitting] = useState(false);
+
+  const selectedMemberId = memberId || members[0]?.id || '';
 
   const memberMap = new Map(members.map((m) => [m.id, m.name]));
 
@@ -28,19 +31,24 @@ export default function DepositsPage() {
     b.date.localeCompare(a.date)
   );
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const numAmount = Number(amount);
-    if (!memberId || !numAmount || numAmount <= 0) return;
+    if (!selectedMemberId || !numAmount || numAmount <= 0) return;
 
-    addDeposit({
-      memberId,
-      amount: numAmount,
-      date,
-      note: note.trim(),
-    });
-    setAmount('');
-    setNote('');
+    setSubmitting(true);
+    try {
+      await addDeposit({
+        memberId: selectedMemberId,
+        amount: numAmount,
+        date,
+        note: note.trim(),
+      });
+      setAmount('');
+      setNote('');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -63,7 +71,7 @@ export default function DepositsPage() {
                 সদস্য নির্বাচন করুন
               </label>
               <select
-                value={memberId}
+                value={selectedMemberId}
                 onChange={(e) => setMemberId(e.target.value)}
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
               >
@@ -118,10 +126,11 @@ export default function DepositsPage() {
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors"
+              disabled={submitting}
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 disabled:opacity-60 transition-colors"
             >
               <PlusCircle className="w-4 h-4" />
-              <span>জমা সংরক্ষণ করুন</span>
+              <span>{submitting ? 'সংরক্ষণ হচ্ছে...' : 'জমা সংরক্ষণ করুন'}</span>
             </button>
           </form>
         </div>
