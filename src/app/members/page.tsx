@@ -13,7 +13,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { useMess } from '@/context/MessContext';
-import { formatBDT, formatBengaliDate } from '@/lib/accounting';
+import { formatBDT, formatBengaliDate, toEnglishDigits } from '@/lib/accounting';
 import { PageHeader } from '@/components/PageHeader';
 import { Member } from '@/types/mess';
 
@@ -447,9 +447,12 @@ export default function MembersPage() {
                   প্রারম্ভিক জের (৳)
                 </label>
                 <input
-                  type="number"
+                  type="text"
+                  inputMode="decimal"
                   value={openingBalance}
-                  onChange={(e) => setOpeningBalance(e.target.value)}
+                  onChange={(e) =>
+                    setOpeningBalance(toEnglishDigits(e.target.value))
+                  }
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
                 <p className="text-xs text-slate-400 mt-1">
@@ -506,12 +509,14 @@ export default function MembersPage() {
                   টাকার পরিমাণ (৳)
                 </label>
                 <input
-                  type="number"
-                  min="1"
+                  type="text"
+                  inputMode="decimal"
                   required
                   value={depositAmount}
-                  onChange={(e) => setDepositAmount(e.target.value)}
-                  placeholder="যেমন: ২০০০"
+                  onChange={(e) =>
+                    setDepositAmount(toEnglishDigits(e.target.value))
+                  }
+                  placeholder="যেমন: 2000"
                   className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
                 />
               </div>

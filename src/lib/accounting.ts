@@ -9,6 +9,16 @@ import {
 } from '@/types/mess';
 
 /**
+ * Convert Bengali digits (০-৯) to English digits (0-9) for numeric inputs
+ */
+export function toEnglishDigits(input: string): string {
+  const bn = '০১২৩৪৫৬৭৮৯';
+  return input
+    .replace(/[০-৯]/g, (d) => String(bn.indexOf(d)))
+    .replace(/[^0-9.-]/g, '');
+}
+
+/**
  * Format number as Bangladeshi Taka (৳)
  */
 export function formatBDT(amount: number): string {

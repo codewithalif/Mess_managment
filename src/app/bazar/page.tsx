@@ -10,7 +10,7 @@ import {
   ShoppingBasket,
 } from 'lucide-react';
 import { useMess } from '@/context/MessContext';
-import { formatBDT, formatBengaliDate } from '@/lib/accounting';
+import { formatBDT, formatBengaliDate, toEnglishDigits } from '@/lib/accounting';
 import { PageHeader } from '@/components/PageHeader';
 import { BazarRecord } from '@/types/mess';
 
@@ -148,12 +148,14 @@ export default function BazarPage() {
                 মোট বাজার খরচ (৳)
               </label>
               <input
-                type="number"
-                min="1"
+                type="text"
+                inputMode="decimal"
                 required
                 value={totalAmount}
-                onChange={(e) => setTotalAmount(e.target.value)}
-                placeholder="যেমন: ১৫৫০"
+                onChange={(e) =>
+                  setTotalAmount(toEnglishDigits(e.target.value))
+                }
+                placeholder="যেমন: 1550"
                 className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>
