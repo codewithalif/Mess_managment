@@ -61,6 +61,15 @@ interface MessContextValue {
     field: 'breakfast' | 'lunch' | 'dinner',
     value: number
   ) => Promise<void>;
+  upsertMealsForDate: (
+    date: string,
+    entries: Array<{
+      memberId: string;
+      breakfast: number;
+      lunch: number;
+      dinner: number;
+    }>
+  ) => Promise<void>;
 
   // Deposit actions
   addDeposit: (data: Omit<Deposit, 'id'>) => Promise<void>;
@@ -327,6 +336,30 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
     await refreshData();
   };
 
+  const upsertMealsForDate = async (
+    date: string,
+    entries: Array<{
+      memberId: string;
+      breakfast: number;
+      lunch: number;
+      dinner: number;
+    }>
+  ) => {
+    if (entries.length === 0) return;
+    const payload = entries.map((e) => ({
+      member_id: e.memberId,
+      date,
+      breakfast: Math.max(0, e.breakfast),
+      lunch: Math.max(0, e.lunch),
+      dinner: Math.max(0, e.dinner),
+    }));
+    const { error: err } = await supabase
+      .from('meals')
+      .upsert(payload, { onConflict: 'member_id,date' });
+    if (err) throw err;
+    await refreshData();
+  };
+
   // Deposit CRUD
   const addDeposit = async (data: Omit<Deposit, 'id'>) => {
     const { error: err } = await supabase.from('deposits').insert({
@@ -489,6 +522,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         updateMember,
         deleteMember,
         upsertMeal,
+        upsertMealsForDate,
         addDeposit,
         deleteDeposit,
         addBazarRecord,
