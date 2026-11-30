@@ -25,7 +25,7 @@ export default function DepositsPage() {
 
   const selectedMemberId = memberId || members[0]?.id || '';
 
-  const memberMap = new Map(members.map((m) => [m.id, m.name]));
+  const memberMap = new Map(members.map((m) => [m.id, m]));
 
   const sortedDeposits = [...deposits].sort((a, b) =>
     b.date.localeCompare(a.date)
@@ -78,6 +78,7 @@ export default function DepositsPage() {
                 {members.map((m) => (
                   <option key={m.id} value={m.id}>
                     {m.name}
+                    {m.roomNumber ? ` (রুম: ${m.roomNumber})` : ''}
                   </option>
                 ))}
               </select>
@@ -159,7 +160,16 @@ export default function DepositsPage() {
                       {formatBengaliDate(d.date)}
                     </td>
                     <td className="py-3 px-4 font-semibold text-slate-900">
-                      {memberMap.get(d.memberId) ?? 'অজানা সদস্য'}
+                      <div className="flex items-center gap-2">
+                        <span>
+                          {memberMap.get(d.memberId)?.name ?? 'অজানা সদস্য'}
+                        </span>
+                        {memberMap.get(d.memberId)?.roomNumber && (
+                          <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-semibold">
+                            রুম: {memberMap.get(d.memberId)?.roomNumber}
+                          </span>
+                        )}
+                      </div>
                     </td>
                     <td className="py-3 px-4 text-slate-500">
                       {d.note || '—'}

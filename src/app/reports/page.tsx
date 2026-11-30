@@ -134,7 +134,14 @@ export default function ReportsPage() {
               {memberSummaries.map((item) => (
                 <tr key={item.member.id} className="hover:bg-slate-50/70">
                   <td className="py-3.5 px-4 font-semibold text-slate-900">
-                    {item.member.name}
+                    <div className="flex items-center gap-2">
+                      <span>{item.member.name}</span>
+                      {item.member.roomNumber && (
+                        <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 text-[11px] font-semibold">
+                          রুম: {item.member.roomNumber}
+                        </span>
+                      )}
+                    </div>
                   </td>
                   <td className="py-3.5 px-4 text-right text-slate-600">
                     {formatBDT(item.member.openingBalance)}

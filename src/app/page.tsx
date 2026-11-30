@@ -242,9 +242,16 @@ export default function DashboardPage() {
                   className="flex items-center justify-between p-3 rounded-xl bg-slate-50 hover:bg-slate-100 transition-colors border border-slate-100"
                 >
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-800 truncate">
-                      {item.member.name}
-                    </p>
+                    <div className="flex items-center gap-1.5">
+                      <p className="text-sm font-semibold text-slate-800 truncate">
+                        {item.member.name}
+                      </p>
+                      {item.member.roomNumber && (
+                        <span className="px-1.5 py-0.5 rounded bg-blue-50 text-blue-700 text-[10px] font-semibold shrink-0">
+                          রুম: {item.member.roomNumber}
+                        </span>
+                      )}
+                    </div>
                     <p className="text-xs text-slate-500">
                       মিল: {item.totalMeals} • জমা: {formatBDT(item.totalDeposits)}
                     </p>
