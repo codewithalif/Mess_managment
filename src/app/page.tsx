@@ -119,7 +119,14 @@ export default function DashboardPage() {
                 বাজার যোগ করুন
               </Link>
             </div>
-          ) : undefined
+          ) : (
+            <Link
+              href="/food"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors"
+            >
+              আজকের খাবার দেখুন
+            </Link>
+          )
         }
       />
 

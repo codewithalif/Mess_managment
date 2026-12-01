@@ -127,20 +127,20 @@ export default function BazarPage() {
               <label className="block text-sm font-medium text-slate-700 mb-1">
                 যিনি বাজার করেছেন
               </label>
-              <input
-                type="text"
+              <select
                 required
-                list="mess-members-list"
                 value={buyerName}
                 onChange={(e) => setBuyerName(e.target.value)}
-                placeholder="নাম লিখুন বা নির্বাচন করুন"
-                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
-              />
-              <datalist id="mess-members-list">
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="">সদস্য নির্বাচন করুন</option>
                 {members.map((m) => (
-                  <option key={m.id} value={m.name} />
+                  <option key={m.id} value={m.name}>
+                    {m.name}
+                    {m.roomNumber ? ` (রুম: ${m.roomNumber})` : ''}
+                  </option>
                 ))}
-              </datalist>
+              </select>
             </div>
 
             <div>
