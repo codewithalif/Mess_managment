@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { PlusCircle, Trash2, Pencil } from 'lucide-react';
 import { useMess } from '@/context/MessContext';
 import { formatBDT, formatBengaliDate, toEnglishDigits } from '@/lib/accounting';
 import { PageHeader } from '@/components/PageHeader';
+import { Deposit } from '@/types/mess';
 
 export default function DepositsPage() {
   const {
@@ -14,9 +15,11 @@ export default function DepositsPage() {
     todayDate,
     isLoggedIn,
     addDeposit,
+    updateDeposit,
     deleteDeposit,
   } = useMess();
 
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [memberId, setMemberId] = useState('');
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(todayDate);
@@ -31,6 +34,22 @@ export default function DepositsPage() {
     b.date.localeCompare(a.date)
   );
 
+  const resetForm = () => {
+    setEditingId(null);
+    setMemberId('');
+    setAmount('');
+    setDate(todayDate);
+    setNote('');
+  };
+
+  const handleEdit = (d: Deposit) => {
+    setEditingId(d.id);
+    setMemberId(d.memberId);
+    setAmount(String(d.amount));
+    setDate(d.date);
+    setNote(d.note);
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const numAmount = Number(amount);
@@ -38,14 +57,18 @@ export default function DepositsPage() {
 
     setSubmitting(true);
     try {
-      await addDeposit({
+      const payload = {
         memberId: selectedMemberId,
         amount: numAmount,
         date,
         note: note.trim(),
-      });
-      setAmount('');
-      setNote('');
+      };
+      if (editingId) {
+        await updateDeposit(editingId, payload);
+      } else {
+        await addDeposit(payload);
+      }
+      resetForm();
     } finally {
       setSubmitting(false);
     }
@@ -63,7 +86,7 @@ export default function DepositsPage() {
         {isLoggedIn && (
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs h-fit">
           <h2 className="text-base font-bold text-slate-900 mb-4">
-            নতুন জমা যোগ করুন
+            {editingId ? 'জমার তথ্য সম্পাদনা' : 'নতুন জমা যোগ করুন'}
           </h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
@@ -125,14 +148,31 @@ export default function DepositsPage() {
               />
             </div>
 
-            <button
-              type="submit"
-              disabled={submitting}
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 disabled:opacity-60 transition-colors"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>{submitting ? 'সংরক্ষণ হচ্ছে...' : 'জমা সংরক্ষণ করুন'}</span>
-            </button>
+            <div className="flex gap-2">
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  বাতিল
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={submitting}
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 disabled:opacity-60 transition-colors"
+              >
+                <PlusCircle className="w-4 h-4" />
+                <span>
+                  {submitting
+                    ? 'সংরক্ষণ হচ্ছে...'
+                    : editingId
+                      ? 'আপডেট করুন'
+                      : 'জমা সংরক্ষণ করুন'}
+                </span>
+              </button>
+            </div>
           </form>
         </div>
         )}
@@ -178,14 +218,23 @@ export default function DepositsPage() {
                       {formatBDT(d.amount)}
                     </td>
                     {isLoggedIn && (
-                      <td className="py-3 px-4 text-center">
-                        <button
-                          onClick={() => deleteDeposit(d.id)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                          title="মুছে ফেলুন"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center justify-center gap-1">
+                          <button
+                            onClick={() => handleEdit(d)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-blue-600"
+                            title="সম্পাদনা করুন"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => deleteDeposit(d.id)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                            title="মুছে ফেলুন"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </td>
                     )}
                   </tr>

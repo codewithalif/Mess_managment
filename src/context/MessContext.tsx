@@ -73,6 +73,7 @@ interface MessContextValue {
 
   // Deposit actions
   addDeposit: (data: Omit<Deposit, 'id'>) => Promise<void>;
+  updateDeposit: (id: string, data: Omit<Deposit, 'id'>) => Promise<void>;
   deleteDeposit: (id: string) => Promise<void>;
 
   // Bazar actions
@@ -382,6 +383,20 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
     await refreshData();
   };
 
+  const updateDeposit = async (id: string, data: Omit<Deposit, 'id'>) => {
+    const { error: err } = await supabase
+      .from('deposits')
+      .update({
+        member_id: data.memberId,
+        amount: data.amount,
+        date: data.date,
+        note: data.note,
+      })
+      .eq('id', id);
+    if (err) throw err;
+    await refreshData();
+  };
+
   // Bazar CRUD & Storage Upload
   const uploadBazarImage = async (file: File): Promise<string> => {
     const ext = file.name.split('.').pop() || 'jpg';
@@ -545,6 +560,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         upsertMeal,
         upsertMealsForDate,
         addDeposit,
+        updateDeposit,
         deleteDeposit,
         addBazarRecord,
         updateBazarRecord,
