@@ -21,6 +21,7 @@ export default function ExpensesPage() {
     summary,
     todayDate,
     isLoggedIn,
+    displayMoney,
     addOtherExpense,
     updateOtherExpense,
     deleteOtherExpense,
@@ -76,9 +77,9 @@ export default function ExpensesPage() {
     <div>
       <PageHeader
         title="অন্যান্য খরচ"
-        description={`মোট অন্যান্য খরচ: ${formatBDT(
+        description={`মোট অন্যান্য খরচ: ${displayMoney(
           summary.totalOtherExpense
-        )} • জনপ্রতি: ${formatBDT(summary.otherExpensePerMember)}`}
+        )} • জনপ্রতি: ${displayMoney(summary.otherExpensePerMember)}`}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -202,7 +203,7 @@ export default function ExpensesPage() {
                       {exp.description || '—'}
                     </td>
                     <td className="py-3 px-4 text-right font-bold text-rose-600">
-                      {formatBDT(exp.amount)}
+                      {displayMoney(exp.amount)}
                     </td>
                     {isLoggedIn && (
                       <td className="py-3 px-4">

@@ -29,11 +29,19 @@ export function StatCard({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <p className="text-sm font-medium text-slate-500 truncate">{title}</p>
-          <p className="mt-1.5 text-2xl font-bold text-slate-900 tracking-tight">
+          <p
+            className="mt-1.5 text-2xl font-bold text-slate-900 tracking-tight"
+            suppressHydrationWarning
+          >
             {value}
           </p>
           {subtitle && (
-            <p className="mt-1 text-xs text-slate-500 truncate">{subtitle}</p>
+            <p
+              className="mt-1 text-xs text-slate-500 truncate"
+              suppressHydrationWarning
+            >
+              {subtitle}
+            </p>
           )}
         </div>
         <div

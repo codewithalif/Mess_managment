@@ -21,6 +21,7 @@ export default function BazarPage() {
     summary,
     todayDate,
     isLoggedIn,
+    displayMoney,
     addBazarRecord,
     updateBazarRecord,
     deleteBazarRecord,
@@ -96,7 +97,7 @@ export default function BazarPage() {
     <div>
       <PageHeader
         title="দৈনিক বাজার"
-        description={`মোট বাজার খরচ (মিল সম্পর্কিত): ${formatBDT(
+        description={`মোট বাজার খরচ (মিল সম্পর্কিত): ${displayMoney(
           summary.totalBazarExpense
         )}`}
       />
@@ -266,7 +267,7 @@ export default function BazarPage() {
 
                 <div className="flex items-center gap-3">
                   <span className="text-lg font-bold text-emerald-600">
-                    {formatBDT(record.totalAmount)}
+                    {displayMoney(record.totalAmount)}
                   </span>
                   {isLoggedIn && (
                     <div className="flex items-center gap-1">

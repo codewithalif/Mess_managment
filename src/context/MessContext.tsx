@@ -19,7 +19,11 @@ import {
   MonthlySummary,
   OtherExpense,
 } from '@/types/mess';
-import { calculateMessAccounting, getDhakaToday } from '@/lib/accounting';
+import {
+  calculateMessAccounting,
+  formatBDT,
+  getDhakaToday,
+} from '@/lib/accounting';
 import { createClient } from '@/lib/supabase/client';
 
 const DEFAULT_SETTINGS: MessSettings = {
@@ -48,6 +52,7 @@ interface MessContextValue {
   error: string | null;
   refreshData: () => Promise<void>;
   signOut: () => Promise<void>;
+  displayMoney: (amount: number) => string;
 
   // Member actions
   addMember: (data: Omit<Member, 'id'>) => Promise<void>;
@@ -113,7 +118,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
   const [todayDate, setTodayDate] = useState<string>('2026-11-30');
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
   const [isLoggedIn, setIsLoggedIn] = useState<boolean>(false);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -261,6 +266,11 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
     setIsLoggedIn(false);
     window.location.href = '/';
   };
+
+  const displayMoney = useCallback(
+    (amount: number) => (isLoggedIn ? formatBDT(amount) : '৳ •••'),
+    [isLoggedIn]
+  );
 
   const { summary, memberSummaries } = useMemo(
     () =>
@@ -554,6 +564,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         error,
         refreshData,
         signOut,
+        displayMoney,
         addMember,
         updateMember,
         deleteMember,

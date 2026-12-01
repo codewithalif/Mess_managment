@@ -7,7 +7,8 @@ import { formatBDT, formatBengaliMonth } from '@/lib/accounting';
 import { PageHeader } from '@/components/PageHeader';
 
 export default function ReportsPage() {
-  const { summary, memberSummaries, settings } = useMess();
+  const { summary, memberSummaries, settings, isLoggedIn, displayMoney } =
+    useMess();
 
   const handleExportCSV = () => {
     const headers = [
@@ -58,22 +59,24 @@ export default function ReportsPage() {
           settings.currentMonth
         )}`}
         action={
-          <div className="flex items-center gap-2 print:hidden">
-            <button
-              onClick={handleExportCSV}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50"
-            >
-              <Download className="w-4 h-4" />
-              <span>CSV ডাউনলোড</span>
-            </button>
-            <button
-              onClick={handlePrintPDF}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700"
-            >
-              <Printer className="w-4 h-4" />
-              <span>PDF / প্রিন্ট</span>
-            </button>
-          </div>
+          isLoggedIn ? (
+            <div className="flex items-center gap-2 print:hidden">
+              <button
+                onClick={handleExportCSV}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50"
+              >
+                <Download className="w-4 h-4" />
+                <span>CSV ডাউনলোড</span>
+              </button>
+              <button
+                onClick={handlePrintPDF}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700"
+              >
+                <Printer className="w-4 h-4" />
+                <span>PDF / প্রিন্ট</span>
+              </button>
+            </div>
+          ) : undefined
         }
       />
 
@@ -88,19 +91,19 @@ export default function ReportsPage() {
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
           <p className="text-xs text-slate-500">মিল রেট</p>
           <p className="text-xl font-bold text-emerald-600 mt-1">
-            {formatBDT(summary.mealRate)}
+            {displayMoney(summary.mealRate)}
           </p>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
           <p className="text-xs text-slate-500">মোট বাজার খরচ</p>
           <p className="text-xl font-bold text-slate-900 mt-1">
-            {formatBDT(summary.totalBazarExpense)}
+            {displayMoney(summary.totalBazarExpense)}
           </p>
         </div>
         <div className="bg-white rounded-2xl border border-slate-200 p-4">
           <p className="text-xs text-slate-500">অন্যান্য খরচ</p>
           <p className="text-xl font-bold text-slate-900 mt-1">
-            {formatBDT(summary.totalOtherExpense)}
+            {displayMoney(summary.totalOtherExpense)}
           </p>
         </div>
       </div>
@@ -112,8 +115,8 @@ export default function ReportsPage() {
             সদস্যভিত্তিক চূড়ান্ত হিসাব
           </h2>
           <span className="text-xs text-slate-500">
-            মোট অগ্রিম: {formatBDT(summary.totalAdvance)} • মোট বকেয়া:{' '}
-            {formatBDT(summary.totalDue)}
+            মোট অগ্রিম: {displayMoney(summary.totalAdvance)} • মোট বকেয়া:{' '}
+            {displayMoney(summary.totalDue)}
           </span>
         </div>
 
@@ -144,19 +147,19 @@ export default function ReportsPage() {
                     </div>
                   </td>
                   <td className="py-3.5 px-4 text-right text-slate-600">
-                    {formatBDT(item.member.openingBalance)}
+                    {displayMoney(item.member.openingBalance)}
                   </td>
                   <td className="py-3.5 px-4 text-right font-medium">
                     {item.totalMeals}
                   </td>
                   <td className="py-3.5 px-4 text-right text-slate-700">
-                    {formatBDT(item.mealCost)}
+                    {displayMoney(item.mealCost)}
                   </td>
                   <td className="py-3.5 px-4 text-right text-slate-700">
-                    {formatBDT(item.allocatedOtherExpense)}
+                    {displayMoney(item.allocatedOtherExpense)}
                   </td>
                   <td className="py-3.5 px-4 text-right font-medium text-emerald-600">
-                    {formatBDT(item.totalDeposits)}
+                    {displayMoney(item.totalDeposits)}
                   </td>
                   <td className="py-3.5 px-4 text-right">
                     <span
@@ -166,8 +169,12 @@ export default function ReportsPage() {
                           : 'bg-rose-50 text-rose-700'
                       }`}
                     >
-                      {formatBDT(item.balance)}{' '}
-                      {item.balance >= 0 ? '(অগ্রিম)' : '(বকেয়া)'}
+                      {displayMoney(item.balance)}{' '}
+                      {isLoggedIn
+                        ? item.balance >= 0
+                          ? '(অগ্রিম)'
+                          : '(বকেয়া)'
+                        : ''}
                     </span>
                   </td>
                 </tr>

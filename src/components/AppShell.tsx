@@ -238,17 +238,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           )}
           {/* Always render children so Next.js instant navigation works.
               Show a full-page overlay spinner while Supabase data loads. */}
-          <div className="relative">
-            {loading && (
-              <div className="fixed inset-0 z-40 bg-white/70 backdrop-blur-xs flex items-center justify-center">
-                <div className="flex flex-col items-center gap-3">
-                  <div className="w-9 h-9 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin" />
-                  <p className="text-sm font-medium text-slate-600">ডাটা লোড হচ্ছে...</p>
-                </div>
-              </div>
-            )}
-            {children}
-          </div>
+          <div className="relative">{children}</div>
         </div>
       </main>
     </div>

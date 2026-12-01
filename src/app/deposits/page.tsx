@@ -14,6 +14,7 @@ export default function DepositsPage() {
     summary,
     todayDate,
     isLoggedIn,
+    displayMoney,
     addDeposit,
     updateDeposit,
     deleteDeposit,
@@ -78,7 +79,7 @@ export default function DepositsPage() {
     <div>
       <PageHeader
         title="জমা টাকা"
-        description={`মোট জমা: ${formatBDT(summary.totalDeposits)}`}
+        description={`মোট জমা: ${displayMoney(summary.totalDeposits)}`}
       />
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -215,7 +216,7 @@ export default function DepositsPage() {
                       {d.note || '—'}
                     </td>
                     <td className="py-3 px-4 text-right font-bold text-emerald-600">
-                      {formatBDT(d.amount)}
+                      {displayMoney(d.amount)}
                     </td>
                     {isLoggedIn && (
                       <td className="py-3 px-4">

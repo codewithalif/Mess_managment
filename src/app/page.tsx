@@ -35,6 +35,7 @@ export default function DashboardPage() {
     settings,
     todayDate,
     isLoggedIn,
+    displayMoney,
   } = useMess();
 
   // Simple 5-day meal chart data
@@ -72,7 +73,7 @@ export default function DashboardPage() {
         date: d.date,
         title: `${memberMap.get(d.memberId) ?? 'সদস্য'} টাকা জমা দিয়েছেন`,
         subtitle: d.note || 'জমা',
-        amount: `+${formatBDT(d.amount)}`,
+        amount: `+${displayMoney(d.amount)}`,
         tone: 'text-emerald-600 bg-emerald-50',
       })),
       ...bazarRecords.map((b) => {
@@ -82,7 +83,7 @@ export default function DashboardPage() {
           date: b.date,
           title: `বাজার করেছেন: ${b.buyerName}${room ? ` (রুম: ${room})` : ''}`,
           subtitle: b.note || 'দৈনিক বাজার',
-          amount: formatBDT(b.totalAmount),
+          amount: displayMoney(b.totalAmount),
           tone: 'text-amber-600 bg-amber-50',
         };
       }),
@@ -91,7 +92,7 @@ export default function DashboardPage() {
         date: e.date,
         title: e.category,
         subtitle: e.description || 'অন্যান্য খরচ',
-        amount: formatBDT(e.amount),
+        amount: displayMoney(e.amount),
         tone: 'text-rose-600 bg-rose-50',
       })),
     ];
@@ -151,14 +152,14 @@ export default function DashboardPage() {
         />
         <StatCard
           title="এই মাসের মোট জমা"
-          value={formatBDT(summary.totalDeposits)}
+          value={displayMoney(summary.totalDeposits)}
           subtitle="সকল সদস্যের জমা"
           icon={Wallet}
           tone="emerald"
         />
         <StatCard
           title="বর্তমান মিল রেট"
-          value={formatBDT(summary.mealRate)}
+          value={displayMoney(summary.mealRate)}
           subtitle="বাজার খরচ ÷ মোট মিল"
           icon={Calculator}
           tone="amber"
@@ -169,28 +170,28 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
         <StatCard
           title="মোট বাজার খরচ"
-          value={formatBDT(summary.totalBazarExpense)}
+          value={displayMoney(summary.totalBazarExpense)}
           subtitle="শুধুমাত্র মিল সম্পর্কিত"
           icon={ShoppingBasket}
           tone="amber"
         />
         <StatCard
           title="অন্যান্য খরচ"
-          value={formatBDT(summary.totalOtherExpense)}
-          subtitle={`জনপ্রতি: ${formatBDT(summary.otherExpensePerMember)}`}
+          value={displayMoney(summary.totalOtherExpense)}
+          subtitle={`জনপ্রতি: ${displayMoney(summary.otherExpensePerMember)}`}
           icon={Receipt}
           tone="slate"
         />
         <StatCard
           title="মোট অগ্রিম (Advance)"
-          value={formatBDT(summary.totalAdvance)}
+          value={displayMoney(summary.totalAdvance)}
           subtitle="সদস্যদের পাওনা"
           icon={ArrowUpRight}
           tone="emerald"
         />
         <StatCard
           title="মোট বকেয়া (Due)"
-          value={formatBDT(summary.totalDue)}
+          value={displayMoney(summary.totalDue)}
           subtitle="সদস্যদের কাছ থেকে আদায়যোগ্য"
           icon={ArrowDownRight}
           tone="rose"
@@ -300,7 +301,7 @@ export default function DashboardPage() {
                       )}
                     </div>
                     <p className="text-xs text-slate-500">
-                      মিল: {item.totalMeals} • জমা: {formatBDT(item.totalDeposits)}
+                      মিল: {item.totalMeals} • জমা: {displayMoney(item.totalDeposits)}
                     </p>
                   </div>
                   <span
@@ -308,7 +309,7 @@ export default function DashboardPage() {
                       item.balance >= 0 ? 'text-emerald-600' : 'text-rose-600'
                     }`}
                   >
-                    {formatBDT(item.balance)}
+                    {displayMoney(item.balance)}
                   </span>
                 </Link>
               ))}

@@ -15,7 +15,8 @@ import { StatCard } from '@/components/StatCard';
 
 export default function MemberDetailPage() {
   const params = useParams<{ id: string }>();
-  const { memberSummaries, deposits, meals } = useMess();
+  const { memberSummaries, deposits, meals, isLoggedIn, displayMoney } =
+    useMess();
 
   const account = memberSummaries.find((s) => s.member.id === params.id);
 
@@ -69,28 +70,34 @@ export default function MemberDetailPage() {
         <StatCard
           title="মোট মিল"
           value={account.totalMeals}
-          subtitle={`মিল খরচ: ${formatBDT(account.mealCost)}`}
+          subtitle={`মিল খরচ: ${displayMoney(account.mealCost)}`}
           icon={UtensilsCrossed}
           tone="emerald"
         />
         <StatCard
           title="মোট জমা"
-          value={formatBDT(account.totalDeposits)}
-          subtitle={`প্রারম্ভিক জের: ${formatBDT(account.member.openingBalance)}`}
+          value={displayMoney(account.totalDeposits)}
+          subtitle={`প্রারম্ভিক জের: ${displayMoney(account.member.openingBalance)}`}
           icon={Wallet}
           tone="blue"
         />
         <StatCard
           title="অন্যান্য খরচ"
-          value={formatBDT(account.allocatedOtherExpense)}
+          value={displayMoney(account.allocatedOtherExpense)}
           subtitle="গ্যাস, বিদ্যুৎ ও অন্যান্য"
           icon={Phone}
           tone="slate"
         />
         <StatCard
           title="বর্তমান ব্যালেন্স"
-          value={formatBDT(account.balance)}
-          subtitle={account.balance >= 0 ? 'অগ্রিম (Advance)' : 'বকেয়া (Due)'}
+          value={displayMoney(account.balance)}
+          subtitle={
+            isLoggedIn
+              ? account.balance >= 0
+                ? 'অগ্রিম (Advance)'
+                : 'বকেয়া (Due)'
+              : 'লুকানো'
+          }
           icon={Wallet}
           tone={account.balance >= 0 ? 'emerald' : 'rose'}
         />
@@ -115,7 +122,7 @@ export default function MemberDetailPage() {
                   <p className="text-xs text-slate-500">{d.note || 'জমা'}</p>
                 </div>
                 <span className="text-sm font-bold text-emerald-600">
-                  +{formatBDT(d.amount)}
+                  +{displayMoney(d.amount)}
                 </span>
               </div>
             ))}

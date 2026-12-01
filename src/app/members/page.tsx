@@ -24,6 +24,7 @@ export default function MembersPage() {
     memberSummaries,
     todayDate,
     isLoggedIn,
+    displayMoney,
     addMember,
     updateMember,
     deleteMember,
@@ -265,13 +266,13 @@ export default function MembersPage() {
                     {item.totalMeals}
                   </td>
                   <td className="py-3.5 px-4 text-right font-medium text-emerald-600">
-                    {formatBDT(item.totalDeposits)}
+                    {displayMoney(item.totalDeposits)}
                   </td>
                   <td className="py-3.5 px-4 text-right text-slate-700">
-                    {formatBDT(item.mealCost)}
+                    {displayMoney(item.mealCost)}
                   </td>
                   <td className="py-3.5 px-4 text-right text-slate-700">
-                    {formatBDT(item.allocatedOtherExpense)}
+                    {displayMoney(item.allocatedOtherExpense)}
                   </td>
                   <td className="py-3.5 px-4 text-right">
                     <span
@@ -281,8 +282,12 @@ export default function MembersPage() {
                           : 'bg-rose-50 text-rose-700'
                       }`}
                     >
-                      {formatBDT(item.balance)}{' '}
-                      {item.balance >= 0 ? '(অগ্রিম)' : '(বকেয়া)'}
+                      {displayMoney(item.balance)}{' '}
+                      {isLoggedIn
+                        ? item.balance >= 0
+                          ? '(অগ্রিম)'
+                          : '(বকেয়া)'
+                        : ''}
                     </span>
                   </td>
                   <td className="py-3.5 px-4">
