@@ -75,14 +75,17 @@ export default function DashboardPage() {
         amount: `+${formatBDT(d.amount)}`,
         tone: 'text-emerald-600 bg-emerald-50',
       })),
-      ...bazarRecords.map((b) => ({
-        id: b.id,
-        date: b.date,
-        title: `বাজার করেছেন: ${b.buyerName}`,
-        subtitle: b.note || 'দৈনিক বাজার',
-        amount: formatBDT(b.totalAmount),
-        tone: 'text-amber-600 bg-amber-50',
-      })),
+      ...bazarRecords.map((b) => {
+        const room = members.find((m) => m.name === b.buyerName)?.roomNumber;
+        return {
+          id: b.id,
+          date: b.date,
+          title: `বাজার করেছেন: ${b.buyerName}${room ? ` (রুম: ${room})` : ''}`,
+          subtitle: b.note || 'দৈনিক বাজার',
+          amount: formatBDT(b.totalAmount),
+          tone: 'text-amber-600 bg-amber-50',
+        };
+      }),
       ...otherExpenses.map((e) => ({
         id: e.id,
         date: e.date,
@@ -193,6 +196,43 @@ export default function DashboardPage() {
           tone="rose"
         />
       </div>
+
+      {/* Admin-only: Manager Cash in Hand */}
+      {isLoggedIn && (
+        <div className="mb-6 bg-white rounded-2xl border-2 border-emerald-200 p-5 shadow-xs">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-[11px] font-semibold mb-1.5">
+                শুধুমাত্র অ্যাডমিনের জন্য
+              </span>
+              <h2 className="text-base font-bold text-slate-900">
+                ম্যানেজারের হাতে বর্তমান টাকা (Cash in Hand)
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                মোট জমা ({formatBDT(summary.totalDeposits)}) − মোট খরচ (
+                {formatBDT(summary.totalBazarExpense + summary.totalOtherExpense)})
+              </p>
+            </div>
+            <div className="text-left sm:text-right">
+              <p className="text-xs text-slate-500">বর্তমান অবশিষ্ট</p>
+              <p
+                className={`text-2xl font-bold ${
+                  summary.totalDeposits -
+                    (summary.totalBazarExpense + summary.totalOtherExpense) >=
+                  0
+                    ? 'text-emerald-600'
+                    : 'text-rose-600'
+                }`}
+              >
+                {formatBDT(
+                  summary.totalDeposits -
+                    (summary.totalBazarExpense + summary.totalOtherExpense)
+                )}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Charts & Recent Activities */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

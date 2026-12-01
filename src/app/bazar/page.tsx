@@ -239,21 +239,26 @@ export default function BazarPage() {
 
         {/* Bazar Records List */}
         <div className={`${isLoggedIn ? 'lg:col-span-2' : 'lg:col-span-3'} space-y-4`}>
-          {sortedRecords.map((record) => (
-            <div
-              key={record.id}
-              className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs"
-            >
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-bold text-slate-900">
-                      {formatBengaliDate(record.date)}
-                    </span>
-                    <span className="text-xs px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-medium">
-                      বাজারকারী: {record.buyerName}
-                    </span>
-                  </div>
+          {sortedRecords.map((record) => {
+            const buyerRoom = members.find(
+              (m) => m.name === record.buyerName
+            )?.roomNumber;
+            return (
+              <div
+                key={record.id}
+                className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-bold text-slate-900">
+                        {formatBengaliDate(record.date)}
+                      </span>
+                      <span className="text-xs px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 font-medium">
+                        বাজারকারী: {record.buyerName}
+                        {buyerRoom ? ` (রুম: ${buyerRoom})` : ''}
+                      </span>
+                    </div>
                   {record.note && (
                     <p className="text-sm text-slate-600 mt-1">{record.note}</p>
                   )}
@@ -312,7 +317,8 @@ export default function BazarPage() {
                 </div>
               )}
             </div>
-          ))}
+            );
+          })}
 
           {sortedRecords.length === 0 && (
             <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-slate-500 text-sm">
