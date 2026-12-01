@@ -83,6 +83,10 @@ interface MessContextValue {
 
   // Other Expense actions
   addOtherExpense: (data: Omit<OtherExpense, 'id'>) => Promise<void>;
+  updateOtherExpense: (
+    id: string,
+    data: Omit<OtherExpense, 'id'>
+  ) => Promise<void>;
   deleteOtherExpense: (id: string) => Promise<void>;
 
   // Daily Food Menu actions
@@ -452,6 +456,23 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
     await refreshData();
   };
 
+  const updateOtherExpense = async (
+    id: string,
+    data: Omit<OtherExpense, 'id'>
+  ) => {
+    const { error: err } = await supabase
+      .from('expenses')
+      .update({
+        category: data.category,
+        amount: data.amount,
+        date: data.date,
+        description: data.description,
+      })
+      .eq('id', id);
+    if (err) throw err;
+    await refreshData();
+  };
+
   // Daily Food Menu CRUD
   const upsertFoodMenu = async (data: Omit<DailyFoodMenu, 'id'>) => {
     const { error: err } = await supabase
@@ -530,6 +551,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         deleteBazarRecord,
         uploadBazarImage,
         addOtherExpense,
+        updateOtherExpense,
         deleteOtherExpense,
         upsertFoodMenu,
         deleteFoodMenu,

@@ -88,10 +88,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Utensils className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h1 className="font-bold text-slate-900 truncate text-base">
+            <h1
+              className="font-bold text-slate-900 truncate text-base"
+              suppressHydrationWarning
+            >
               {settings.messName}
             </h1>
-            <p className="text-xs text-emerald-600 font-medium">
+            <p
+              className="text-xs text-emerald-600 font-medium"
+              suppressHydrationWarning
+            >
               {formatBengaliMonth(settings.currentMonth)}
             </p>
           </div>
@@ -134,10 +140,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Utensils className="w-4 h-4" />
           </div>
           <div>
-            <h1 className="font-bold text-slate-900 text-sm leading-tight">
+            <h1
+              className="font-bold text-slate-900 text-sm leading-tight"
+              suppressHydrationWarning
+            >
               {settings.messName}
             </h1>
-            <p className="text-[11px] text-emerald-600 font-medium">
+            <p
+              className="text-[11px] text-emerald-600 font-medium"
+              suppressHydrationWarning
+            >
               {formatBengaliMonth(settings.currentMonth)}
             </p>
           </div>

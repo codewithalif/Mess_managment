@@ -79,10 +79,19 @@ export function getEntryTotalMeals(entry: MealEntry): number {
 }
 
 /**
+ * Check if a person is a non-member cook (e.g. খালা (রান্না))
+ * Their daily meals are tracked, but they are excluded from all money/expense calculations.
+ */
+export function isNonMemberCook(member: Member): boolean {
+  const name = member.name.trim().toLowerCase();
+  return name.includes('খালা') || name.includes('রান্না');
+}
+
+/**
  * Clean accounting calculation:
  * - Meal rate = Meal-related bazar expenses / Total meals
  * - Member meal cost = Member meals × Meal rate
- * - Other expenses are kept separate and divided equally among active members
+ * - Other expenses are kept separate and divided equally among active billable members
  * - Balance = Opening balance + Deposits - Meal cost - Allocated other expenses
  */
 export function calculateMessAccounting(
@@ -96,7 +105,9 @@ export function calculateMessAccounting(
   summary: MonthlySummary;
   memberSummaries: MemberAccountSummary[];
 } {
-  const activeMembers = members.filter((m) => m.isActive);
+  const activeMembers = members.filter(
+    (m) => m.isActive && !isNonMemberCook(m)
+  );
   const totalMembers = activeMembers.length;
 
   const totalMeals = meals.reduce((sum, m) => sum + getEntryTotalMeals(m), 0);
@@ -116,6 +127,17 @@ export function calculateMessAccounting(
     const memberMeals = meals
       .filter((m) => m.memberId === member.id)
       .reduce((sum, m) => sum + getEntryTotalMeals(m), 0);
+
+    if (isNonMemberCook(member)) {
+      return {
+        member,
+        totalMeals: memberMeals,
+        totalDeposits: 0,
+        mealCost: 0,
+        allocatedOtherExpense: 0,
+        balance: 0,
+      };
+    }
 
     const memberDeposits = deposits
       .filter((d) => d.memberId === member.id)

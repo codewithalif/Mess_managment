@@ -1,11 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { PlusCircle, Trash2 } from 'lucide-react';
+import { PlusCircle, Trash2, Pencil } from 'lucide-react';
 import { useMess } from '@/context/MessContext';
 import { formatBDT, formatBengaliDate, toEnglishDigits } from '@/lib/accounting';
 import { PageHeader } from '@/components/PageHeader';
-import { OtherExpenseCategory } from '@/types/mess';
+import { OtherExpense, OtherExpenseCategory } from '@/types/mess';
 
 const CATEGORIES: OtherExpenseCategory[] = [
   'গ্যাস বিল',
@@ -22,9 +22,11 @@ export default function ExpensesPage() {
     todayDate,
     isLoggedIn,
     addOtherExpense,
+    updateOtherExpense,
     deleteOtherExpense,
   } = useMess();
 
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [category, setCategory] = useState<OtherExpenseCategory>('গ্যাস বিল');
   const [amount, setAmount] = useState('');
   const [date, setDate] = useState(todayDate);
@@ -34,19 +36,40 @@ export default function ExpensesPage() {
     b.date.localeCompare(a.date)
   );
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const resetForm = () => {
+    setEditingId(null);
+    setCategory('গ্যাস বিল');
+    setAmount('');
+    setDate(todayDate);
+    setDescription('');
+  };
+
+  const handleEdit = (exp: OtherExpense) => {
+    setEditingId(exp.id);
+    setCategory(exp.category);
+    setAmount(String(exp.amount));
+    setDate(exp.date);
+    setDescription(exp.description);
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const numAmount = Number(amount);
     if (!numAmount || numAmount <= 0) return;
 
-    addOtherExpense({
+    const payload = {
       category,
       amount: numAmount,
       date,
       description: description.trim(),
-    });
-    setAmount('');
-    setDescription('');
+    };
+
+    if (editingId) {
+      await updateOtherExpense(editingId, payload);
+    } else {
+      await addOtherExpense(payload);
+    }
+    resetForm();
   };
 
   return (
@@ -63,7 +86,7 @@ export default function ExpensesPage() {
         {isLoggedIn && (
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs h-fit">
           <h2 className="text-base font-bold text-slate-900 mb-4">
-            নতুন খরচ যোগ করুন
+            {editingId ? 'খরচের তথ্য সম্পাদনা' : 'নতুন খরচ যোগ করুন'}
           </h2>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
@@ -126,13 +149,24 @@ export default function ExpensesPage() {
               />
             </div>
 
-            <button
-              type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors"
-            >
-              <PlusCircle className="w-4 h-4" />
-              <span>খরচ সংরক্ষণ করুন</span>
-            </button>
+            <div className="flex gap-2">
+              {editingId && (
+                <button
+                  type="button"
+                  onClick={resetForm}
+                  className="flex-1 px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-medium text-slate-600 hover:bg-slate-50"
+                >
+                  বাতিল
+                </button>
+              )}
+              <button
+                type="submit"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 transition-colors"
+              >
+                <PlusCircle className="w-4 h-4" />
+                <span>{editingId ? 'আপডেট করুন' : 'খরচ সংরক্ষণ করুন'}</span>
+              </button>
+            </div>
           </form>
         </div>
         )}
@@ -171,14 +205,23 @@ export default function ExpensesPage() {
                       {formatBDT(exp.amount)}
                     </td>
                     {isLoggedIn && (
-                      <td className="py-3 px-4 text-center">
-                        <button
-                          onClick={() => deleteOtherExpense(exp.id)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                          title="মুছে ফেলুন"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center justify-center gap-1">
+                          <button
+                            onClick={() => handleEdit(exp)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-blue-600"
+                            title="সম্পাদনা করুন"
+                          >
+                            <Pencil className="w-4 h-4" />
+                          </button>
+                          <button
+                            onClick={() => deleteOtherExpense(exp.id)}
+                            className="p-1.5 rounded-lg text-slate-400 hover:bg-rose-50 hover:text-rose-600"
+                            title="মুছে ফেলুন"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </td>
                     )}
                   </tr>
