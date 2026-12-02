@@ -210,26 +210,34 @@ export default function DashboardPage() {
                 ম্যানেজারের হাতে বর্তমান টাকা (Cash in Hand)
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                মোট জমা ({formatBDT(summary.totalDeposits)}) − মোট খরচ (
-                {formatBDT(summary.totalBazarExpense + summary.totalOtherExpense)})
+                মোট জমা ({formatBDT(summary.totalDeposits)}) − পরিশোধিত খরচ (
+                {formatBDT(summary.paidBazarExpense + summary.totalOtherExpense)})
               </p>
             </div>
-            <div className="text-left sm:text-right">
-              <p className="text-xs text-slate-500">বর্তমান অবশিষ্ট</p>
-              <p
-                className={`text-2xl font-bold ${
-                  summary.totalDeposits -
-                    (summary.totalBazarExpense + summary.totalOtherExpense) >=
-                  0
-                    ? 'text-emerald-600'
-                    : 'text-rose-600'
-                }`}
-              >
-                {formatBDT(
-                  summary.totalDeposits -
-                    (summary.totalBazarExpense + summary.totalOtherExpense)
-                )}
-              </p>
+            <div className="flex items-center gap-6">
+              <div className="text-left sm:text-right">
+                <p className="text-xs text-rose-600 font-medium">বাজার বাকি (Due)</p>
+                <p className="text-lg font-bold text-rose-600">
+                  {formatBDT(summary.dueBazarExpense)}
+                </p>
+              </div>
+              <div className="text-left sm:text-right">
+                <p className="text-xs text-slate-500">বর্তমান অবশিষ্ট (Cash)</p>
+                <p
+                  className={`text-2xl font-bold ${
+                    summary.totalDeposits -
+                      (summary.paidBazarExpense + summary.totalOtherExpense) >=
+                    0
+                      ? 'text-emerald-600'
+                      : 'text-rose-600'
+                  }`}
+                >
+                  {formatBDT(
+                    summary.totalDeposits -
+                      (summary.paidBazarExpense + summary.totalOtherExpense)
+                  )}
+                </p>
+              </div>
             </div>
           </div>
         </div>

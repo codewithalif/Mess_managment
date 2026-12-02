@@ -82,7 +82,9 @@ export interface MonthlySummary {
   totalMeals: number;
   todayTotalMeals: number;
   totalDeposits: number;
-  totalBazarExpense: number; // মিল সম্পর্কিত বাজার খরচ
+  totalBazarExpense: number; // মিল সম্পর্কিত মোট বাজার খরচ (পরিশোধিত + বাকি)
+  paidBazarExpense: number; // পরিশোধিত বাজার খরচ
+  dueBazarExpense: number; // বাকি বাজার খরচ
   totalOtherExpense: number; // অন্যান্য খরচ (গ্যাস, বিদ্যুৎ, ওয়াইফাই ইত্যাদি)
   mealRate: number; // মিল রেট = totalBazarExpense / totalMeals
   otherExpensePerMember: number;

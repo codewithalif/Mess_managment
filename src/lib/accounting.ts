@@ -117,6 +117,12 @@ export function calculateMessAccounting(
 
   const totalDeposits = deposits.reduce((sum, d) => sum + d.amount, 0);
   const totalBazarExpense = bazarRecords.reduce((sum, b) => sum + b.totalAmount, 0);
+  const paidBazarExpense = bazarRecords
+    .filter((b) => b.isPaid !== false)
+    .reduce((sum, b) => sum + b.totalAmount, 0);
+  const dueBazarExpense = bazarRecords
+    .filter((b) => b.isPaid === false)
+    .reduce((sum, b) => sum + b.totalAmount, 0);
   const totalOtherExpense = otherExpenses.reduce((sum, e) => sum + e.amount, 0);
 
   const mealRate = totalMeals > 0 ? totalBazarExpense / totalMeals : 0;
@@ -173,6 +179,8 @@ export function calculateMessAccounting(
       todayTotalMeals,
       totalDeposits,
       totalBazarExpense,
+      paidBazarExpense,
+      dueBazarExpense,
       totalOtherExpense,
       mealRate,
       otherExpensePerMember,
