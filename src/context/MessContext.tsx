@@ -200,6 +200,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
           buyerName: b.buyer_name,
           totalAmount: Number(b.total_amount ?? 0),
           note: b.note ?? '',
+          isPaid: b.is_paid ?? true,
           images: Array.isArray(b.images) ? b.images : [],
         }))
       );
@@ -433,6 +434,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
       buyer_name: data.buyerName,
       total_amount: data.totalAmount,
       note: data.note ?? '',
+      is_paid: data.isPaid ?? true,
       images: data.images,
     });
     if (err) throw err;
@@ -450,6 +452,7 @@ export function MessProvider({ children }: { children: React.ReactNode }) {
         buyer_name: data.buyerName,
         total_amount: data.totalAmount,
         note: data.note ?? '',
+        is_paid: data.isPaid ?? true,
         images: data.images,
       })
       .eq('id', id);

@@ -32,6 +32,7 @@ export interface BazarRecord {
   buyerName: string; // যিনি বাজার করেছেন
   totalAmount: number; // মোট বাজার খরচ (শুধুমাত্র মিল সম্পর্কিত)
   note?: string;
+  isPaid?: boolean; // true = পরিশোধিত, false = বাকি
   images: string[]; // Base64 data URLs or Supabase Storage URLs
 }
 

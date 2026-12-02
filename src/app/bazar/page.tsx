@@ -8,6 +8,7 @@ import {
   X,
   Eye,
   ShoppingBasket,
+  CheckCircle2,
 } from 'lucide-react';
 import { useMess } from '@/context/MessContext';
 import { formatBDT, formatBengaliDate, toEnglishDigits } from '@/lib/accounting';
@@ -33,6 +34,7 @@ export default function BazarPage() {
   const [buyerName, setBuyerName] = useState(members[0]?.name ?? '');
   const [totalAmount, setTotalAmount] = useState('');
   const [note, setNote] = useState('');
+  const [isPaid, setIsPaid] = useState(true);
   const [images, setImages] = useState<string[]>([]);
   const [previewImage, setPreviewImage] = useState<string | null>(null);
 
@@ -60,6 +62,7 @@ export default function BazarPage() {
     setBuyerName(members[0]?.name ?? '');
     setTotalAmount('');
     setNote('');
+    setIsPaid(true);
     setImages([]);
   };
 
@@ -69,6 +72,7 @@ export default function BazarPage() {
     setBuyerName(record.buyerName);
     setTotalAmount(String(record.totalAmount));
     setNote(record.note ?? '');
+    setIsPaid(record.isPaid ?? true);
     setImages(record.images);
   };
 
@@ -82,6 +86,7 @@ export default function BazarPage() {
       buyerName: buyerName.trim(),
       totalAmount: amountNum,
       note: note.trim(),
+      isPaid,
       images,
     };
 
@@ -175,6 +180,20 @@ export default function BazarPage() {
             </div>
 
             <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">
+                পেমেন্ট অবস্থা
+              </label>
+              <select
+                value={isPaid ? 'paid' : 'due'}
+                onChange={(e) => setIsPaid(e.target.value === 'paid')}
+                className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              >
+                <option value="paid">পরিশোধিত (Paid)</option>
+                <option value="due">বাকি (Due)</option>
+              </select>
+            </div>
+
+            <div>
               <label className="block text-sm font-medium text-slate-700 mb-1.5">
                 বাজারের লিস্টের ছবি (একাধিক ছবি দেওয়া যাবে)
               </label>
@@ -259,6 +278,15 @@ export default function BazarPage() {
                         বাজারকারী: {record.buyerName}
                         {buyerRoom ? ` (রুম: ${buyerRoom})` : ''}
                       </span>
+                      <span
+                        className={`text-xs px-2 py-0.5 rounded-md font-semibold ${
+                          record.isPaid !== false
+                            ? 'bg-emerald-50 text-emerald-700'
+                            : 'bg-rose-50 text-rose-700'
+                        }`}
+                      >
+                        {record.isPaid !== false ? 'পরিশোধিত' : 'বাকি'}
+                      </span>
                     </div>
                   {record.note && (
                     <p className="text-sm text-slate-600 mt-1">{record.note}</p>
@@ -271,6 +299,25 @@ export default function BazarPage() {
                   </span>
                   {isLoggedIn && (
                     <div className="flex items-center gap-1">
+                      {record.isPaid === false && (
+                        <button
+                          onClick={() =>
+                            updateBazarRecord(record.id, {
+                              date: record.date,
+                              buyerName: record.buyerName,
+                              totalAmount: record.totalAmount,
+                              note: record.note ?? '',
+                              isPaid: true,
+                              images: record.images,
+                            })
+                          }
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-semibold hover:bg-emerald-100"
+                          title="পরিশোধিত হিসেবে চিহ্নিত করুন"
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                          <span>পরিশোধ করুন</span>
+                        </button>
+                      )}
                       <button
                         onClick={() => handleEdit(record)}
                         className="p-2 rounded-lg text-slate-500 hover:bg-slate-100 hover:text-blue-600"
