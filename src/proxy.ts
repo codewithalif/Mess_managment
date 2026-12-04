@@ -36,8 +36,12 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Protect /settings for authenticated manager only
-  if (request.nextUrl.pathname.startsWith('/settings') && !user) {
+  // Protect admin-only routes
+  if (
+    (request.nextUrl.pathname.startsWith('/settings') ||
+      request.nextUrl.pathname.startsWith('/member-deposits')) &&
+    !user
+  ) {
     const loginUrl = new URL('/login', request.url);
     return NextResponse.redirect(loginUrl);
   }

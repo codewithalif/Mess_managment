@@ -19,6 +19,7 @@ import {
   LogIn,
   LogOut,
   ShieldCheck,
+  Banknote,
 } from 'lucide-react';
 import { useMess } from '@/context/MessContext';
 import { formatBengaliMonth } from '@/lib/accounting';
@@ -33,6 +34,10 @@ const NAV_ITEMS = [
   { href: '/expenses', label: 'অন্যান্য খরচ', icon: Receipt },
   { href: '/reports', label: 'রিপোর্ট', icon: FileBarChart },
   { href: '/settings', label: 'সেটিংস', icon: Settings },
+];
+
+const ADMIN_NAV_ITEMS = [
+  { href: '/member-deposits', label: 'মোট জমা (অ্যাডমিন)', icon: Banknote },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -104,7 +109,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <nav className="flex-1 px-3 py-4 space-y-1 overflow-y-auto">
-          {NAV_ITEMS.map((item) => {
+          {[...NAV_ITEMS, ...(isLoggedIn ? ADMIN_NAV_ITEMS : [])].map((item) => {
             const Icon = item.icon;
             const active = isActive(item.href);
             return (
@@ -197,7 +202,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </button>
             </div>
             <nav className="flex-1 p-3 space-y-1 overflow-y-auto">
-              {NAV_ITEMS.map((item) => {
+              {[...NAV_ITEMS, ...(isLoggedIn ? ADMIN_NAV_ITEMS : [])].map((item) => {
                 const Icon = item.icon;
                 const active = isActive(item.href);
                 return (
